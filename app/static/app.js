@@ -40,6 +40,15 @@ async function refreshDocker() {
     $("#dockerMeta").textContent = error.message; notice(error.message, true);
   }
 }
+async function dockerAction(action) {
+  if (action === "stop" && !confirm("Stop Docker Engine? Running containers will stop.")) return;
+  try {
+    const data = await api("/docker/" + action, { method: "POST" });
+    notice(data.message);
+    setTimeout(async () => { await refreshDocker(); await loadContainers(); }, 1200);
+  } catch (error) { notice(error.message, true); }
+}
+document.querySelectorAll("[data-docker]").forEach(button => button.addEventListener("click", () => dockerAction(button.dataset.docker)));
 async function refreshAll() { await loadWsl(); await refreshDocker(); await loadContainers(); await loadImages(); }
 async function wslAction(action) {
   if (action === "stop" && !confirm("Terminate the Ubuntu WSL distribution? Services running inside it will stop.")) return;
