@@ -31,3 +31,20 @@ def test_unsupported_container_action_is_rejected(monkeypatch):
     monkeypatch.setattr(main, "docker", lambda *args, **kwargs: "should not run")
     response = client.post("/api/containers/abcd/exec")
     assert response.status_code == 400
+
+
+def test_docker_service_action_uses_fixed_systemctl_command(monkeypatch):
+    captured = {}
+
+    def fake_run_wsl(args, timeout=30):
+        captured["args"] = args
+        captured["timeout"] = timeout
+        return ""
+
+    monkeypatch.setattr(main, "run_wsl", fake_run_wsl)
+    response = client.post("/api/docker/restart")
+
+    assert response.status_code == 200
+    assert captured["args"] == [
+        "sudo", "-n", "/usr/bin/systemctl", "restart", "docker"
+    ]

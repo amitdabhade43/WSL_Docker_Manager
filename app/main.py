@@ -8,7 +8,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from .commands import CommandError, docker, docker_json_lines, run_wsl_control
+from .commands import CommandError, docker, docker_json_lines, run_wsl, run_wsl_control
 from .config import HOST, PORT, WSL_DISTRO
 
 STATIC = Path(__file__).parent / "static"

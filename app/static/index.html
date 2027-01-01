@@ -1,27 +1,160 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="midnight">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WSL & Docker Manager</title><link rel="stylesheet" href="/static/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b1220">
+  <title>WSL & Docker Manager</title>
+  <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<header><div><div class="eyebrow">LOCAL DEVELOPMENT CONTROL</div><h1>WSL & Docker Manager</h1><p>Manage your Ubuntu environment and Docker Engine from one place.</p></div><button class="secondary" id="refresh">Refresh status</button></header>
-<main>
-<div id="notice" class="notice hidden"></div>
-<section class="stats">
-<article class="stat"><span class="muted">WSL distribution</span><strong id="wslState">Checking…</strong><small id="wslMeta">Ubuntu</small><div class="actions"><button data-wsl="start">Start</button><button class="secondary" data-wsl="restart">Restart</button><button class="danger" data-wsl="stop">Stop</button></div></article>
-<article class="stat"><span class="muted">Docker Engine</span><strong id="dockerState">Checking…</strong><small id="dockerMeta">Inside WSL</small><div class="actions"><button id="dockerStart" data-docker="start">Start</button><button class="secondary" id="dockerCheck">Check status</button><button class="secondary" data-docker="restart">Restart</button><button class="danger" data-docker="stop">Stop</button></div></article>
-<article class="stat"><span class="muted">Running containers</span><strong id="runningCount">—</strong><small id="containerCount">Loading containers</small></article>
-<article class="stat"><span class="muted">Images</span><strong id="imageCount">—</strong><small>Local image cache</small></article>
-</section>
-<nav><button class="tab active" data-tab="containers">Containers</button><button class="tab" data-tab="images">Images</button><button class="tab" data-tab="volumes">Volumes</button><button class="tab" data-tab="networks">Networks</button></nav>
-<section id="containers" class="panel"><div class="panelhead"><div><h2>Containers</h2><p>Start, stop, restart, view logs, or remove containers.</p></div><button class="secondary" data-refresh="containers">Refresh list</button></div><div id="containerList">Loading…</div></section>
-<section id="images" class="panel hidden"><div class="panelhead"><div><h2>Images</h2><p>Pull images and remove local images.</p></div><button class="secondary" data-refresh="images">Refresh list</button></div><form id="pullForm"><input id="imageRef" placeholder="Image reference, e.g. postgres:16" required><button>Pull image</button></form><div id="imageList">Loading…</div></section>
-<section id="volumes" class="panel hidden"><div class="panelhead"><div><h2>Volumes</h2><p>Persistent data. Removing a volume can permanently delete stored application data.</p></div><button class="secondary" data-refresh="volumes">Refresh list</button></div><div id="volumeList">Loading…</div></section>
-<section id="networks" class="panel hidden"><div class="panelhead"><div><h2>Networks</h2><p>Docker networks in this WSL environment.</p></div><button class="secondary" data-refresh="networks">Refresh list</button></div><div id="networkList">Loading…</div></section>
-<section class="hint"><b>Saved environment</b><span>Ent_Harness PostgreSQL · postgres:16 · localhost:5432</span><small>Find ent-harness-postgres in the Containers tab to control it.</small></section>
-</main>
-<dialog id="logsDialog"><div class="dialoghead"><h3>Container logs</h3><button class="secondary" id="closeLogs">Close</button></div><pre id="logsText"></pre></dialog>
-<footer>Runs locally on this PC · API bound to 127.0.0.1 · No Docker Desktop required</footer>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#" aria-label="WSL Docker Manager home" data-go-tab="overview">
+      <span class="brand-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 17h8v8H8zM19 17h8v8h-8zM30 17h8v8h-8zM19 6h8v8h-8zM19 28h8v8h-8z" fill="currentColor" opacity=".92"/><path d="M7 29c2.6 7 8 10.5 16 10.5 9.5 0 15.2-5.1 18-13.5H7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+      <span class="brand-copy"><strong>Dockside</strong><small>LOCAL CONTROL PLANE</small></span>
+    </a>
+    <div class="sidebar-section-label">WORKSPACE</div>
+    <nav class="side-nav" aria-label="Main navigation">
+      <button class="nav-item active" data-tab="overview"><span class="nav-icon">◫</span><span>Overview</span><kbd>01</kbd></button>
+      <button class="nav-item" data-tab="containers"><span class="nav-icon">▣</span><span>Containers</span><b class="nav-count" id="navContainers">—</b></button>
+      <button class="nav-item" data-tab="images"><span class="nav-icon">▧</span><span>Images</span><b class="nav-count" id="navImages">—</b></button>
+      <button class="nav-item" data-tab="volumes"><span class="nav-icon">▤</span><span>Volumes</span><b class="nav-count" id="navVolumes">—</b></button>
+      <button class="nav-item" data-tab="networks"><span class="nav-icon">⌘</span><span>Networks</span><b class="nav-count" id="navNetworks">—</b></button>
+    </nav>
+    <div class="sidebar-spacer"></div>
+    <section class="sidebar-status">
+      <div class="sidebar-status-top"><span class="pulse-dot" id="sidebarDot"></span><span id="sidebarStatus">Connecting to WSL</span></div>
+      <strong id="sidebarDistro">Ubuntu · WSL 2</strong>
+      <small>Local machine · Loopback only</small>
+    </section>
+    <div class="sidebar-footer"><span class="footer-shield">◆</span> Private local workspace <span class="version">v0.2</span></div>
+  </aside>
+
+  <div class="main-shell">
+    <header class="topbar">
+      <div class="page-heading">
+        <div class="eyebrow">LOCAL INFRASTRUCTURE</div>
+        <h1 id="pageTitle">Overview</h1>
+        <p id="pageSubtitle">Your development environment, at a glance.</p>
+      </div>
+      <div class="topbar-tools">
+        <span class="updated-label"><span class="live-dot"></span><span id="lastUpdated">Waiting for first sync</span></span>
+        <button class="tool-button" id="autoRefresh" aria-pressed="false" title="Toggle automatic refresh"><span class="tool-symbol">↻</span><span id="autoRefreshLabel">Auto refresh off</span></button>
+        <label class="theme-picker"><span class="theme-symbol">◐</span><select id="themeSelect" aria-label="Choose appearance"><option value="midnight">Midnight</option><option value="light">Light</option><option value="oled">OLED</option></select></label>
+        <button class="primary-button refresh-button" id="refresh"><span>⟳</span> Refresh</button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div id="notice" class="toast hidden" role="status" aria-live="polite"><span class="toast-icon">●</span><span id="noticeText"></span><button id="dismissNotice" aria-label="Dismiss notification">×</button></div>
+
+      <section class="workspace" id="overview">
+        <div class="welcome-panel">
+          <div class="welcome-copy">
+            <div class="welcome-kicker"><span class="welcome-spark">✦</span> YOUR LOCAL DEV ENVIRONMENT</div>
+            <h2>Everything running.<br><span>Everything in reach.</span></h2>
+            <p>Monitor your WSL distribution and manage Docker resources from one focused workspace.</p>
+            <div class="welcome-actions"><button class="primary-button" data-go-tab="containers">Explore containers <span>→</span></button><span class="local-badge"><span class="pulse-dot"></span> Runs on this machine</span></div>
+          </div>
+          <div class="welcome-art" aria-hidden="true">
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+            <div class="cube cube-back"></div><div class="cube cube-front"><span>⌘</span></div>
+            <div class="art-chip chip-one">WSL 2</div><div class="art-chip chip-two">DOCKER</div><div class="art-chip chip-three">LOCAL</div>
+          </div>
+          <div class="welcome-glow"></div>
+        </div>
+
+        <div class="section-heading"><div><div class="eyebrow">AT A GLANCE</div><h2>Environment overview</h2></div><div class="section-note" id="overallState"><span class="pulse-dot"></span> Checking systems</div></div>
+        <div class="metric-grid">
+          <article class="metric-card metric-wsl">
+            <div class="metric-top"><span class="metric-icon">⌘</span><span class="metric-tag" id="wslTag">CHECKING</span></div>
+            <div class="metric-label">WSL distribution</div><strong class="metric-value" id="wslState">Checking…</strong>
+            <div class="metric-foot"><span id="wslMeta">Ubuntu · WSL 2</span><span class="metric-arrow">↗</span></div>
+            <div class="metric-actions"><button data-wsl="start">Start</button><button class="quiet-button" data-wsl="restart">Restart</button><button class="quiet-button danger-text" data-wsl="stop">Stop</button></div>
+          </article>
+          <article class="metric-card metric-docker">
+            <div class="metric-top"><span class="metric-icon">◈</span><span class="metric-tag" id="dockerTag">CHECKING</span></div>
+            <div class="metric-label">Docker Engine</div><strong class="metric-value" id="dockerState">Checking…</strong>
+            <div class="metric-foot"><span id="dockerMeta">Engine status pending</span><span class="metric-arrow">↗</span></div>
+            <div class="metric-actions"><button data-docker="start">Start</button><button class="quiet-button" id="dockerCheck">Check</button><button class="quiet-button" data-docker="restart">Restart</button><button class="quiet-button danger-text" data-docker="stop">Stop</button></div>
+          </article>
+          <article class="metric-card metric-containers">
+            <div class="metric-top"><span class="metric-icon">▣</span><span class="metric-tag">RUNTIME</span></div>
+            <div class="metric-label">Running containers</div><strong class="metric-value" id="runningCount">—</strong>
+            <div class="metric-foot"><span id="containerCount">Waiting for Docker</span><span class="metric-arrow">↗</span></div>
+            <div class="metric-progress"><span id="containerProgress"></span></div>
+          </article>
+          <article class="metric-card metric-images">
+            <div class="metric-top"><span class="metric-icon">▧</span><span class="metric-tag">IMAGE CACHE</span></div>
+            <div class="metric-label">Local images</div><strong class="metric-value" id="imageCount">—</strong>
+            <div class="metric-foot"><span>Available in this WSL engine</span><span class="metric-arrow">↗</span></div>
+            <div class="metric-progress"><span id="imageProgress"></span></div>
+          </article>
+        </div>
+
+        <div class="overview-grid">
+          <section class="surface-card health-card">
+            <div class="surface-head"><div><div class="eyebrow">LIVE CHECKS</div><h3>System health</h3></div><span class="subtle-label">REAL-TIME</span></div>
+            <div class="health-list" id="healthRows">
+              <div class="health-row"><span class="health-indicator pending"></span><span class="health-name">WSL distribution</span><span class="health-value">Checking</span></div>
+              <div class="health-row"><span class="health-indicator pending"></span><span class="health-name">Docker daemon</span><span class="health-value">Checking</span></div>
+              <div class="health-row"><span class="health-indicator pending"></span><span class="health-name">Docker CLI access</span><span class="health-value">Checking</span></div>
+            </div>
+            <div class="health-foot"><span class="health-foot-icon">✓</span><span>Management requests stay on <b>127.0.0.1</b></span></div>
+          </section>
+          <section class="surface-card shortcuts-card">
+            <div class="surface-head"><div><div class="eyebrow">QUICK ACCESS</div><h3>Manage resources</h3></div><span class="subtle-label">SHORTCUTS</span></div>
+            <button class="shortcut-row" data-go-tab="containers"><span class="shortcut-icon">▣</span><span><b>Containers</b><small>Lifecycle, logs and cleanup</small></span><span class="shortcut-arrow">→</span></button>
+            <button class="shortcut-row" data-go-tab="images"><span class="shortcut-icon">▧</span><span><b>Images</b><small>Pull and remove local images</small></span><span class="shortcut-arrow">→</span></button>
+            <button class="shortcut-row" data-go-tab="volumes"><span class="shortcut-icon">▤</span><span><b>Volumes</b><small>Inspect persistent storage</small></span><span class="shortcut-arrow">→</span></button>
+            <button class="shortcut-row" data-go-tab="networks"><span class="shortcut-icon">⌘</span><span><b>Networks</b><small>View Docker networks</small></span><span class="shortcut-arrow">→</span></button>
+          </section>
+          <section class="surface-card recent-card">
+            <div class="surface-head"><div><div class="eyebrow">DOCKER WORKLOADS</div><h3>Recent containers</h3></div><button class="text-button" data-go-tab="containers">View all <span>→</span></button></div>
+            <div id="recentContainers" class="recent-list"><div class="empty-state compact">Waiting for container data…</div></div>
+          </section>
+          <section class="surface-card environment-card">
+            <div class="surface-head"><div><div class="eyebrow">SAVED ENVIRONMENT</div><h3>Ent_Harness PostgreSQL</h3></div><span class="environment-mark">DB</span></div>
+            <p>PostgreSQL 16 · Local development database</p>
+            <div class="environment-details"><span><i></i> Container <b>ent-harness-postgres</b></span><span><i></i> Endpoint <b>localhost:5432</b></span></div>
+            <button class="text-button" data-go-tab="containers">Manage database container <span>→</span></button>
+          </section>
+        </div>
+      </section>
+
+      <section class="workspace hidden" id="containers">
+        <div class="resource-heading"><div><div class="eyebrow">DOCKER WORKLOADS</div><h2>Containers</h2><p>Start, stop, restart, inspect logs, or remove containers.</p></div><button class="secondary-button" data-refresh="containers">↻ Refresh list</button></div>
+        <div class="resource-toolbar"><div class="search-box"><span>⌕</span><input id="containerSearch" type="search" placeholder="Search by name, image or ID…"></div><select id="containerFilter" class="filter-select" aria-label="Filter containers"><option value="all">All containers</option><option value="running">Running</option><option value="stopped">Stopped</option></select><span class="result-count" id="containerTotal">— containers</span></div>
+        <section class="surface-card resource-card"><div id="containerList" class="table-host"><div class="empty-state">Loading containers…</div></div></section>
+      </section>
+
+      <section class="workspace hidden" id="images">
+        <div class="resource-heading"><div><div class="eyebrow">IMAGE LIBRARY</div><h2>Images</h2><p>Pull images from registries and manage your local image cache.</p></div><button class="secondary-button" data-refresh="images">↻ Refresh list</button></div>
+        <div class="resource-toolbar"><div class="search-box"><span>⌕</span><input id="imageSearch" type="search" placeholder="Search repository, tag or image ID…"></div><span class="result-count" id="imageTotal">— images</span></div>
+        <section class="surface-card pull-card"><div class="pull-copy"><span class="pull-icon">↓</span><div><b>Pull a new image</b><small>Use an image name and optional tag, such as redis:7-alpine.</small></div></div><form id="pullForm"><input id="imageRef" placeholder="e.g. postgres:16 or redis:7-alpine" required><button class="primary-button" id="pullButton">Pull image <span>↓</span></button></form></section>
+        <section class="surface-card resource-card"><div id="imageList" class="table-host"><div class="empty-state">Loading images…</div></div></section>
+      </section>
+
+      <section class="workspace hidden" id="volumes">
+        <div class="resource-heading"><div><div class="eyebrow">PERSISTENT STORAGE</div><h2>Volumes</h2><p>Review Docker-managed storage. Removing a volume permanently deletes its data.</p></div><button class="secondary-button" data-refresh="volumes">↻ Refresh list</button></div>
+        <div class="resource-toolbar"><div class="search-box"><span>⌕</span><input id="volumeSearch" type="search" placeholder="Search volume name or driver…"></div><span class="result-count" id="volumeTotal">— volumes</span></div>
+        <section class="surface-card resource-card"><div id="volumeList" class="table-host"><div class="empty-state">Loading volumes…</div></div></section>
+      </section>
+
+      <section class="workspace hidden" id="networks">
+        <div class="resource-heading"><div><div class="eyebrow">CONNECTIVITY</div><h2>Networks</h2><p>Review the networks available to containers in this Docker Engine.</p></div><button class="secondary-button" data-refresh="networks">↻ Refresh list</button></div>
+        <div class="resource-toolbar"><div class="search-box"><span>⌕</span><input id="networkSearch" type="search" placeholder="Search network, driver or ID…"></div><span class="result-count" id="networkTotal">— networks</span></div>
+        <section class="surface-card resource-card"><div id="networkList" class="table-host"><div class="empty-state">Loading networks…</div></div></section>
+      </section>
+
+      <footer class="page-footer"><span>Dockside · Local development control plane</span><span><i class="footer-lock">◆</i> No Docker Desktop required · Localhost only</span></footer>
+    </main>
+  </div>
+</div>
+
+<dialog id="logsDialog" class="logs-dialog"><div class="dialog-head"><div><div class="eyebrow">CONTAINER OUTPUT</div><h3>Container logs</h3></div><button class="icon-button" id="closeLogs" aria-label="Close logs">×</button></div><pre id="logsText"></pre></dialog>
 <script src="/static/app.js"></script>
-</body></html>
+</body>
+</html>

@@ -9,6 +9,8 @@ A localhost-only browser dashboard for managing WSL 2 distributions and Docker E
 - List, pull, and remove images.
 - Inspect and remove Docker volumes (destructive actions require UI confirmation).
 - List Docker networks.
+- Responsive admin-console dashboard with Overview, resource navigation, searchable/filterable tables, and status summaries.
+- Midnight, Light, and OLED themes (saved in the browser), plus optional 20-second auto-refresh.
 
 ## Requirements
 - Windows 10/11 with WSL 2.
