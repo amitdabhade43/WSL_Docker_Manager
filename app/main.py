@@ -1,9 +1,10 @@
 import json
 import re
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -21,6 +22,25 @@ class PullRequest(BaseModel):
 
 app = FastAPI(title="WSL & Docker Manager", version="0.1.0")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+@app.middleware("http")
+async def local_browser_guard(request, call_next):
+    # Block DNS-rebinding Host headers and cross-site form submissions to admin actions.
+    try:
+        host = urlsplit("//" + request.headers.get("host", "")).hostname
+        host_port = urlsplit("//" + request.headers.get("host", "")).port
+    except ValueError:
+        return JSONResponse({"detail": "Invalid Host header"}, status_code=400)
+    if host not in {"127.0.0.1", "localhost"} or host_port not in {None, PORT}:
+        return JSONResponse({"detail": "Localhost access only"}, status_code=403)
+
+    origin = request.headers.get("origin")
+    if request.method in {"POST", "PUT", "PATCH", "DELETE"} and origin:
+        parsed = urlsplit(origin)
+        if parsed.scheme != "http" or parsed.hostname not in {"127.0.0.1", "localhost"} or parsed.port not in {None, PORT}:
+            return JSONResponse({"detail": "Cross-origin management request blocked"}, status_code=403)
+    return await call_next(request)
+
 
 
 def call(fn, *args, **kwargs):
