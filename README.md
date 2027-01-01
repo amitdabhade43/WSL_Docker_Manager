@@ -33,7 +33,7 @@ Open Ubuntu again and verify docker ps works without sudo. Do not expose an unau
 The Docker group grants access to the Docker socket, but it does not grant permission to start or stop the system service. To enable only the three service actions exposed by this dashboard, run this inside Ubuntu:
 
 ```bash
-printf '%s ALL=(root) NOPASSWD: /usr/bin/systemctl start docker, /usr/bin/systemctl stop docker, /usr/bin/systemctl restart docker\\n' "$USER" | sudo tee /etc/sudoers.d/wsl-docker-manager
+printf '%s ALL=(root) NOPASSWD: /usr/bin/systemctl start docker, /usr/bin/systemctl stop docker, /usr/bin/systemctl restart docker\n' "$USER" | sudo tee /etc/sudoers.d/wsl-docker-manager
 sudo chmod 440 /etc/sudoers.d/wsl-docker-manager
 sudo visudo -cf /etc/sudoers.d/wsl-docker-manager
 ```
