@@ -105,6 +105,12 @@ def containers(all: bool = Query(default=True)):
     return {"items": call(docker_json_lines, args)}
 
 
+@app.get("/api/containers/{resource_id}/logs")
+def container_logs(resource_id: str, tail: int = Query(default=200, ge=1, le=2000)):
+    validate_identifier(resource_id)
+    return {"logs": call(docker, ["logs", "--tail", str(tail), resource_id])}
+
+
 @app.post("/api/containers/{resource_id}/{action}")
 def container_action(resource_id: str, action: str):
     validate_identifier(resource_id)
@@ -116,12 +122,6 @@ def container_action(resource_id: str, action: str):
         raise HTTPException(400, "Unsupported container action")
     call(docker, [*actions[action], resource_id], timeout=90)
     return {"ok": True, "message": f"Container {action} completed"}
-
-
-@app.get("/api/containers/{resource_id}/logs")
-def container_logs(resource_id: str, tail: int = Query(default=200, ge=1, le=2000)):
-    validate_identifier(resource_id)
-    return {"logs": call(docker, ["logs", "--tail", str(tail), resource_id])}
 
 
 @app.get("/api/images")
