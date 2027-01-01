@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WSL & Docker Manager</title><link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header><div><div class="eyebrow">LOCAL DEVELOPMENT CONTROL</div><h1>WSL & Docker Manager</h1><p>Manage your Ubuntu environment and Docker Engine from one place.</p></div><button class="secondary" id="refresh">Refresh status</button></header>
+<main>
+<div id="notice" class="notice hidden"></div>
+<section class="stats">
+<article class="stat"><span class="muted">WSL distribution</span><strong id="wslState">Checking…</strong><small id="wslMeta">Ubuntu</small><div class="actions"><button data-wsl="start">Start</button><button class="secondary" data-wsl="restart">Restart</button><button class="danger" data-wsl="stop">Stop</button></div></article>
+<article class="stat"><span class="muted">Docker Engine</span><strong id="dockerState">Checking…</strong><small id="dockerMeta">Inside WSL</small><div class="actions"><button class="secondary" id="dockerCheck">Check status</button></div></article>
+<article class="stat"><span class="muted">Running containers</span><strong id="runningCount">—</strong><small id="containerCount">Loading containers</small></article>
+<article class="stat"><span class="muted">Images</span><strong id="imageCount">—</strong><small>Local image cache</small></article>
+</section>
+<nav><button class="tab active" data-tab="containers">Containers</button><button class="tab" data-tab="images">Images</button><button class="tab" data-tab="volumes">Volumes</button><button class="tab" data-tab="networks">Networks</button></nav>
+<section id="containers" class="panel"><div class="panelhead"><div><h2>Containers</h2><p>Start, stop, restart, view logs, or remove containers.</p></div><button class="secondary" data-refresh="containers">Refresh list</button></div><div id="containerList">Loading…</div></section>
+<section id="images" class="panel hidden"><div class="panelhead"><div><h2>Images</h2><p>Pull images and remove local images.</p></div><button class="secondary" data-refresh="images">Refresh list</button></div><form id="pullForm"><input id="imageRef" placeholder="Image reference, e.g. postgres:16" required><button>Pull image</button></form><div id="imageList">Loading…</div></section>
+<section id="volumes" class="panel hidden"><div class="panelhead"><div><h2>Volumes</h2><p>Persistent data. Removing a volume can permanently delete stored application data.</p></div><button class="secondary" data-refresh="volumes">Refresh list</button></div><div id="volumeList">Loading…</div></section>
+<section id="networks" class="panel hidden"><div class="panelhead"><div><h2>Networks</h2><p>Docker networks in this WSL environment.</p></div><button class="secondary" data-refresh="networks">Refresh list</button></div><div id="networkList">Loading…</div></section>
+<section class="hint"><b>Saved environment</b><span>Ent_Harness PostgreSQL · postgres:16 · localhost:5432</span><small>Find ent-harness-postgres in the Containers tab to control it.</small></section>
+</main>
+<dialog id="logsDialog"><div class="dialoghead"><h3>Container logs</h3><button class="secondary" id="closeLogs">Close</button></div><pre id="logsText"></pre></dialog>
+<footer>Runs locally on this PC · API bound to 127.0.0.1 · No Docker Desktop required</footer>
+<script src="/static/app.js"></script>
+</body></html>
