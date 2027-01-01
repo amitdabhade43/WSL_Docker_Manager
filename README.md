@@ -29,6 +29,17 @@ wsl --terminate Ubuntu
 ```
 Open Ubuntu again and verify docker ps works without sudo. Do not expose an unauthenticated Docker TCP socket on the network; this app uses the Unix socket through the Docker CLI.
 
+## Docker service permissions (for Start/Stop/Restart buttons)
+The Docker group grants access to the Docker socket, but it does not grant permission to start or stop the system service. To enable only the three service actions exposed by this dashboard, run this inside Ubuntu:
+
+```bash
+printf '%s ALL=(root) NOPASSWD: /usr/bin/systemctl start docker, /usr/bin/systemctl stop docker, /usr/bin/systemctl restart docker\\n' "$USER" | sudo tee /etc/sudoers.d/wsl-docker-manager
+sudo chmod 440 /etc/sudoers.d/wsl-docker-manager
+sudo visudo -cf /etc/sudoers.d/wsl-docker-manager
+```
+
+This grants passwordless permission only for start, stop, and restart of the Docker service. Do not replace it with unrestricted NOPASSWD sudo. If your systemctl path differs, check it with command -v systemctl and update the rule accordingly.
+
 ## Install on Windows
 ```powershell
 git clone https://github.com/amitdabhade43/WSL_Docker_Manager.git C:\project2\WSL_Docker_Manager
