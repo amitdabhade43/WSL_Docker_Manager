@@ -10,7 +10,7 @@
 <div id="notice" class="notice hidden"></div>
 <section class="stats">
 <article class="stat"><span class="muted">WSL distribution</span><strong id="wslState">Checking…</strong><small id="wslMeta">Ubuntu</small><div class="actions"><button data-wsl="start">Start</button><button class="secondary" data-wsl="restart">Restart</button><button class="danger" data-wsl="stop">Stop</button></div></article>
-<article class="stat"><span class="muted">Docker Engine</span><strong id="dockerState">Checking…</strong><small id="dockerMeta">Inside WSL</small><div class="actions"><button class="secondary" id="dockerCheck">Check status</button></div></article>
+<article class="stat"><span class="muted">Docker Engine</span><strong id="dockerState">Checking…</strong><small id="dockerMeta">Inside WSL</small><div class="actions"><button id="dockerStart" data-docker="start">Start</button><button class="secondary" id="dockerCheck">Check status</button><button class="secondary" data-docker="restart">Restart</button><button class="danger" data-docker="stop">Stop</button></div></article>
 <article class="stat"><span class="muted">Running containers</span><strong id="runningCount">—</strong><small id="containerCount">Loading containers</small></article>
 <article class="stat"><span class="muted">Images</span><strong id="imageCount">—</strong><small>Local image cache</small></article>
 </section>
