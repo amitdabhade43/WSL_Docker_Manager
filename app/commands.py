@@ -21,7 +21,12 @@ def _run(command: list[str], timeout: int = 30) -> str:
     error = (result.stderr or "").replace("\x00", "").strip()
     if result.returncode:
         detail = error or output or f"Command failed ({result.returncode})"
-        if "permission denied" in detail.lower() or "docker.sock" in detail.lower():
+        if "password is required" in detail.lower() or "a terminal is required" in detail.lower():
+            detail = (
+                "Docker service control needs the limited sudoers rule described "
+                "in the Docker service permissions section of README.md."
+            )
+        elif "permission denied" in detail.lower() or "docker.sock" in detail.lower():
             detail = (
                 "Docker permission denied. In Ubuntu, verify docker ps works "
                 "without sudo. See the Docker access section in README.md."
