@@ -284,3 +284,52 @@ tbody tr:hover { background: var(--surface-2); }
 @media (max-width: 600px) { .page-heading h1 { font-size: 21px; } .topbar-tools { gap: 6px; } .updated-label { width: 100%; margin: 0 0 3px; } .tool-button, .theme-picker { min-height: 35px; } .welcome-panel { min-height: 250px; padding: 25px 21px; } .welcome-art { right: -112px; opacity: .2; } .welcome-panel h2 { font-size: 29px; } .section-heading { align-items: flex-start; flex-direction: column; } .metric-grid { grid-template-columns: 1fr 1fr; gap: 8px; } .metric-card { padding: 13px 12px; min-height: 166px; } .metric-value { font-size: 22px; } .metric-actions { gap: 4px; } .metric-actions button { padding: 6px 7px; font-size: 8px; } .overview-grid { grid-template-columns: 1fr; } .resource-heading { align-items: flex-start; flex-direction: column; } .resource-toolbar { flex-wrap: wrap; } .search-box { min-width: 100%; max-width: none; } .result-count { margin-left: 0; } .pull-card { align-items: stretch; flex-direction: column; } #pullForm { width: 100%; } .page-footer { flex-direction: column; } }
 @media (max-width: 390px) { .metric-grid { grid-template-columns: 1fr; } .topbar-tools { justify-content: stretch; } .theme-picker { flex: 1; } .refresh-button { flex: 1; } #pullForm { flex-direction: column; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+
+/* Readability pass: lift small supporting text without changing the layout scale. */
+.brand-copy small { font-size: 9px; }
+.sidebar-section-label, .eyebrow { font-size: 11px; }
+.nav-item { font-size: 14px; }
+.nav-item kbd, .nav-count { font-size: 11px; }
+.sidebar-status-top { font-size: 12px; }
+.sidebar-status strong { font-size: 13px; }
+.sidebar-status small, .sidebar-footer { font-size: 11px; }
+.page-heading p { font-size: 13px; }
+.updated-label { font-size: 11px; }
+.tool-button, .theme-picker select, .secondary-button { font-size: 12px; }
+.primary-button { font-size: 12px; }
+.welcome-kicker { font-size: 10px; }
+.welcome-panel p { font-size: 13px; }
+.local-badge { font-size: 11px; }
+.section-note { font-size: 11px; }
+.metric-tag { font-size: 9px; }
+.metric-label { font-size: 11px; }
+.metric-foot { font-size: 10px; }
+.metric-actions button { font-size: 10px; }
+.health-row { font-size: 11px; }
+.health-foot { font-size: 10px; }
+.subtle-label { font-size: 9px; }
+.shortcut-row b, .recent-info b { font-size: 11px; }
+.shortcut-row small, .recent-info small { font-size: 10px; }
+.text-button { font-size: 11px; }
+.environment-card p { font-size: 11px; }
+.environment-details span { font-size: 10px; }
+.resource-heading p { font-size: 12px; }
+.search-box input, .filter-select { font-size: 11px; }
+.result-count { font-size: 11px; }
+th { font-size: 10px; }
+td { font-size: 11px; }
+.resource-name strong { font-size: 11px; }
+.resource-name small, .mono { font-size: 10px; }
+.status-pill { font-size: 10px; }
+.row-actions button { font-size: 10px; min-height: 30px; padding: 0 9px; }
+.pull-copy b { font-size: 12px; }
+.pull-copy small { font-size: 10px; }
+#pullForm input { font-size: 11px; }
+.empty-state { font-size: 12px; }
+.page-footer { font-size: 10px; }
+.logs-dialog pre { font-size: 11px; }
+@media (max-width: 600px) {
+  .metric-actions button { font-size: 9px; }
+  .metric-tag { font-size: 9px; }
+  .row-actions button { font-size: 10px; }
+}
