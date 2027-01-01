@@ -116,6 +116,18 @@ def docker_status():
     }
 
 
+@app.post("/api/docker/{action}")
+def docker_service_action(action: str):
+    if action not in {"start", "stop", "restart"}:
+        raise HTTPException(400, "Unsupported Docker service action")
+    call(
+        run_wsl,
+        ["sudo", "-n", "/usr/bin/systemctl", action, "docker"],
+        timeout=90,
+    )
+    return {"ok": True, "message": f"Docker Engine {action} completed"}
+
+
 @app.get("/api/containers")
 def containers(all: bool = Query(default=True)):
     args = ["ps"]
